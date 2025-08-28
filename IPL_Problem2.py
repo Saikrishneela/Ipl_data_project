@@ -1,54 +1,61 @@
-import matplotlib.pyplot as plt 
+import matplotlib.pyplot as plt
 import csv
 
-BATTING_TEAM = 'batting_team'
-BATSMAN = 'batsman'
-BATSMAN_RUNS = "batsman_runs"
+# Constants
+BATTING_TEAM   = 'batting_team'
+BATSMAN        = 'batsman'
+BATSMAN_RUNS   = 'batsman_runs'
+RCB_TEAM       = 'Royal Challengers Bangalore'
 
-Top_10_runs={}
 
-def Get_Top_10_Batsmen():
+def calculate_top_10_batsmen(file_path, team_name):
+    """
+    Return a dictionary of top 10 run-scorers for the given team.
+    Reads the CSV file once and computes runs directly.
+    """
     total_runs = {}
-    with open('deliveries.csv', encoding="utf-8") as csv_file:
+
+    with open(file_path, encoding="utf-8") as csv_file:
         deliveries_reader = csv.DictReader(csv_file)
+
         for delivery in deliveries_reader:
-            batting_team = delivery[BATTING_TEAM]
-            if batting_team == 'Royal Challengers Bangalore':
-                batperson = delivery[BATSMAN]
-                runs = int(delivery[BATSMAN_RUNS])
-                if batperson not in total_runs:
-                    total_runs[batperson]=0
-                total_runs[batperson]+=runs
-        Runs=list(sorted(total_runs.items(),key=lambda x:x[1],reverse=True))
-        Top_10_runs = Runs[:10]
-        Top_10_runs_dict = dict(Top_10_runs)
-    return Top_10_runs_dict
+            if delivery[BATTING_TEAM] == team_name:
+                batsman = delivery[BATSMAN]
+                runs    = int(delivery[BATSMAN_RUNS])
+
+                # Update runs in a single pass
+                total_runs[batsman] = total_runs.get(batsman, 0) + runs
+
+    # Sort and return top 10
+    sorted_runs      = sorted(total_runs.items(), key=lambda x: x[1], reverse=True)
+    top_10_runs      = sorted_runs[:10]
+    top_10_runs_dict = dict(top_10_runs)
+
+    return top_10_runs_dict
 
 
-def plotgraph_Top_10(Top_10_runs):
-    batperson = list(Top_10_runs.keys())
-    runs = list(Top_10_runs.values())
+def plot_top_10_batsmen(runs_dict, team_name):
+    """
+    Plot a bar chart of top 10 batsmen by total runs for the given team.
+    """
+    batsmen = list(runs_dict.keys())
+    runs    = list(runs_dict.values())
+
     plt.figure(figsize=(10, 6))
-    plt.bar(batperson,runs,color="red")
-    plt.xlabel("batperson")
-    plt.ylabel("runs")
-    plt.title("Top batsman for Royal Challengers Bangalore")
+    plt.bar(batsmen, runs, color="red")
+    plt.xlabel("Batsman")
+    plt.ylabel("Runs")
+    plt.title(f"Top 10 Batsmen for {team_name} in IPL")
     plt.xticks(rotation=45)
     plt.tight_layout()
     plt.show()
 
 
-def main():
-    Top_10_Batsman_Score_dict=Get_Top_10_Batsmen()
-    plotgraph_Top_10(Top_10_Batsman_Score_dict)
-
-if __name__=="__main__":
-    main()
+def execute():
+    """Run the pipeline: calculate and plot top 10 batsmen for RCB."""
+    top_10_batsman_scores = calculate_top_10_batsmen("deliveries.csv", RCB_TEAM)
+    plot_top_10_batsmen(top_10_batsman_scores, RCB_TEAM)
 
 
-
-
-
-
-#Consider only games played by Royal Challengers Bangalore. 
-#Now plot the total runs scored by top 10 batsman playing for Royal Challengers Bangalore over the history of IPL.
+if __name__ == "__main__":
+    execute()
