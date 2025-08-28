@@ -2,10 +2,10 @@ import matplotlib.pyplot as plt
 import csv
 
 # Constants
-BATTING_TEAM   = 'batting_team'
-BATSMAN        = 'batsman'
-BATSMAN_RUNS   = 'batsman_runs'
-RCB_TEAM       = 'Royal Challengers Bangalore'
+BATTING_TEAM = 'batting_team'
+BATSMAN = 'batsman'
+BATSMAN_RUNS = 'batsman_runs'
+RCB_TEAM = 'Royal Challengers Bangalore'
 
 
 def calculate_top_10_batsmen(file_path, team_name):
@@ -21,17 +21,18 @@ def calculate_top_10_batsmen(file_path, team_name):
         for delivery in deliveries_reader:
             if delivery[BATTING_TEAM] == team_name:
                 batsman = delivery[BATSMAN]
-                runs    = int(delivery[BATSMAN_RUNS])
-
-                # Update runs in a single pass
+                runs = int(delivery[BATSMAN_RUNS])
                 total_runs[batsman] = total_runs.get(batsman, 0) + runs
 
     # Sort and return top 10
-    sorted_runs      = sorted(total_runs.items(), key=lambda x: x[1], reverse=True)
-    top_10_runs      = sorted_runs[:10]
-    top_10_runs_dict = dict(top_10_runs)
+    sorted_runs = sorted(
+        total_runs.items(),
+        key=lambda x: x[1],
+        reverse=True
+    )
+    top_10_runs = sorted_runs[:10]
 
-    return top_10_runs_dict
+    return dict(top_10_runs)
 
 
 def plot_top_10_batsmen(runs_dict, team_name):
@@ -39,7 +40,7 @@ def plot_top_10_batsmen(runs_dict, team_name):
     Plot a bar chart of top 10 batsmen by total runs for the given team.
     """
     batsmen = list(runs_dict.keys())
-    runs    = list(runs_dict.values())
+    runs = list(runs_dict.values())
 
     plt.figure(figsize=(10, 6))
     plt.bar(batsmen, runs, color="red")
@@ -53,7 +54,10 @@ def plot_top_10_batsmen(runs_dict, team_name):
 
 def execute():
     """Run the pipeline: calculate and plot top 10 batsmen for RCB."""
-    top_10_batsman_scores = calculate_top_10_batsmen("deliveries.csv", RCB_TEAM)
+    top_10_batsman_scores = calculate_top_10_batsmen(
+        "deliveries.csv",
+        RCB_TEAM
+    )
     plot_top_10_batsmen(top_10_batsman_scores, RCB_TEAM)
 
 
