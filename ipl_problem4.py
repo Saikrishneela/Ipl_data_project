@@ -1,7 +1,6 @@
 """
 Stacked chart of matches played by team by season.
 """
-
 import csv
 from utils import plot_stacked_bar
 
@@ -46,11 +45,7 @@ def execute():
 
     seasons = sorted(matches_by_season.keys())
     teams = sorted(
-        {
-            team
-            for season_data in matches_by_season.values()
-            for team in season_data.keys()
-        }
+        {team for season_data in matches_by_season.values() for team in season_data.keys()}
     )
 
     team_match_counts = {team: [] for team in teams}
